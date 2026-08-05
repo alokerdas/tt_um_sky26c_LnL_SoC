@@ -27,7 +27,7 @@ module tb ();
   wire [15:0] acwire, drwire, irwire;
   wire [11:0] arwire, pcwire;
   wire [10:0] twire;
-  wire [7:0] spireg;
+  wire [7:0] spireg, uartreg;
   wire [2:0] timereg, pwmreg;
   wire ewire;
 
@@ -134,6 +134,15 @@ module tb ();
   assign spireg[6] = user_project.\spi0.datareg[6] ;
   assign spireg[7] = user_project.\spi0.datareg[7] ;
 
+  assign uartreg[0] = user_project.\U0.tx_reg[0] ;
+  assign uartreg[1] = user_project.\U0.tx_reg[1] ;
+  assign uartreg[2] = user_project.\U0.tx_reg[2] ;
+  assign uartreg[3] = user_project.\U0.tx_reg[3] ;
+  assign uartreg[4] = user_project.\U0.tx_reg[4] ;
+  assign uartreg[5] = user_project.\U0.tx_reg[5] ;
+  assign uartreg[6] = user_project.\U0.tx_reg[6] ;
+  assign uartreg[7] = user_project.\U0.tx_reg[7] ;
+
   assign timereg[0] = user_project.\T0.selreg[0] ;
   assign timereg[1] = user_project.\T0.selreg[1] ;
   assign timereg[2] = user_project.\T0.selreg[2] ;
@@ -150,6 +159,7 @@ module tb ();
   assign pcwire = user_project.cpu0.pc;
   assign irwire = user_project.cpu0.ir;
   assign spireg = user_project.spi0.datareg;
+  assign uartreg = user_project.U0.tx_reg;
   assign timereg = user_project.T0.selreg;
   assign pwmreg = user_project.P0.uptimelat;
 `endif

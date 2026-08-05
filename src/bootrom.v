@@ -104,7 +104,7 @@ module bootrom (
   end
   always @ (posedge romclk or posedge rst) begin
     if (rst) begin
-      outbufB <= 16'h00A0; // data
+      outbufB <= 16'h0100; // data, this will address UART
     end else begin
       outbufB <= 16'h0000;
     end
@@ -125,7 +125,7 @@ module bootrom (
   end
   always @ (posedge romclk or posedge rst) begin
     if (rst) begin
-      outbufE <= 16'hB00B; // STAI 0B -> spi
+      outbufE <= 16'hB00B; // STAI 0B -> UART
     end else begin
       outbufE <= 16'h0000;
     end

@@ -25,21 +25,23 @@ module tt_um_LnL_SoC (
   supply1 plus;
   wire [15:0] data_to_dev, data_to_cpu, boot_to_cpu;
   wire [11:0] addr_to_memio;
-  wire [7:0] spi_to_cpu;
-  wire rw_to_mem, load_spi, unload_spi, en_to_spi, en_to_dev, en_to_boot, en_to_timer, en_to_pwm;
+  wire [7:0] spi_to_cpu, uart_to_cpu, zeronet;
+  wire rw_to_mem, load_spi, unload_spi, en_to_spi, en_to_dev, en_to_boot, en_to_timer, en_to_pwm, en_to_uart;
 
   // All output pins must be assigned. If not used, assign to 0.
-  assign uio_oe = 8'hFC; // Lower nibble all input, Upper all output
-  assign uio_out[1:0] = 2'h0; // uio_out unused bits
+  assign uio_oe = 8'hFE; // Lower nibble all input, Upper all output
+  assign uio_out[0] = 0; // uio_out unused bits
+  assign zeronet = 8'h00; // to put 0s on the upper 8 bits of data bus
 
-  assign en_to_spi = |addr_to_memio[11:7] & en_to_dev;
+  assign en_to_uart = |addr_to_memio[11:8] & en_to_dev;
+  assign en_to_spi = ~(|addr_to_memio[11:8]) & addr_to_memio[7] & en_to_dev;
   assign en_to_pwm = ~(|addr_to_memio[11:7]) & addr_to_memio[6] & en_to_dev;
   assign en_to_timer = ~(|addr_to_memio[11:6]) & addr_to_memio[5] & en_to_dev;
   assign en_to_boot = ~(|addr_to_memio[11:5]) & en_to_dev;
   assign load_spi = rw_to_mem & en_to_spi;
   assign unload_spi = ~rw_to_mem & en_to_spi;
-  assign data_to_cpu[7:0] = en_to_spi ? spi_to_cpu : boot_to_cpu[7:0];
-  assign data_to_cpu[15:8] = en_to_spi ? 8'h00 : boot_to_cpu[15:8];
+  assign data_to_cpu[7:0] = en_to_spi ? spi_to_cpu : en_to_uart ? uart_to_cpu : boot_to_cpu[7:0];
+  assign data_to_cpu[15:8] = (en_to_spi || en_to_uart) ? 8'h00 : boot_to_cpu[15:8];
 
   cpu cpu0 (
 `ifdef USE_POWER_PINS
@@ -109,10 +111,21 @@ module tt_um_LnL_SoC (
     .uptime(data_to_dev[2:0]),
     .clkout(uio_out[2])
   );
+  uart U0 (
+    .clk(clk),
+    .reset(~rst_n_i),
+    .tx_start(en_to_uart),
+    .tx_data(data_to_dev[7:0]),
+    .tx_done(),
+    .serial_tx(uio_out[1]),
+    .serial_rx(uio_in[3]),
+    .rx_data(uart_to_cpu),
+    .rx_valid()
+);
 
   // List all unused inputs to prevent warnings
   wire _unused_pins = ena;
-  wire [4:0] _unused_pin = uio_in[7:3];
+  wire [3:0] _unused_pin = uio_in[7:4];
   wire [7:0] _unused_pins_dat = data_to_dev[15:8];
 
 endmodule

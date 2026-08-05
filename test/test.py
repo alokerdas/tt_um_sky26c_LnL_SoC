@@ -31,7 +31,7 @@ async def test_project(dut):
     await ClockCycles(dut.clk, 1)
     dut.rst_n.value = 1
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_oe.value == 252
+    assert dut.uio_oe.value == 254
     dut._log.info("Testing CPU and BOOT ROM")
     dut._log.info("Testing Initial")
     await ClockCycles(dut.clk, 1)
@@ -80,7 +80,7 @@ async def test_project(dut):
     await ClockCycles(dut.clk, 4)
     assert dut.irwire.value == 11
     await ClockCycles(dut.clk, 3)
-    assert dut.drwire.value == 160
+    assert dut.drwire.value == 256
     await ClockCycles(dut.clk, 1)
     assert dut.acwire.value == 0
     dut._log.info("Testing SZA")
@@ -195,7 +195,7 @@ async def test_spi (dut):
     await ClockCycles(dut.clk, 1)
     dut.rst_n.value = 1
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_oe.value == 252
+    assert dut.uio_oe.value == 254
     dut._log.info("Testing SPI LOAD")
     dut._log.info("Testing Initial")
     await ClockCycles(dut.clk, 1)
@@ -204,25 +204,26 @@ async def test_spi (dut):
     dut.intrin.value = 1 # This is needed for next SKI
     await ClockCycles(dut.clk, 8)
     dut.ui_in.value = 119 # This is needed for next INP
+    assert dut.spireg.value == 0
     await ClockCycles(dut.clk, 23)
     assert dut.irwire.value == 12432
     await ClockCycles(dut.clk, 2)
     assert dut.spireg.value == 136
-    assert dut.uio_out.value == 40
+    assert dut.uio_out.value == 42
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 0
+    assert dut.uio_out.value == 2
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 8
+    assert dut.uio_out.value == 10
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 0
+    assert dut.uio_out.value == 2
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 40
+    assert dut.uio_out.value == 42
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 0
+    assert dut.uio_out.value == 2
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 8
+    assert dut.uio_out.value == 10
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 0
+    assert dut.uio_out.value == 2
 
 @cocotb.test()
 async def test_pwm (dut):
@@ -247,7 +248,7 @@ async def test_pwm (dut):
     await ClockCycles(dut.clk, 1)
     dut.rst_n.value = 1
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_oe.value == 252
+    assert dut.uio_oe.value == 254
     dut._log.info("Testing PWM LOAD")
     dut._log.info("Testing Initial")
     await ClockCycles(dut.clk, 1)
@@ -260,25 +261,25 @@ async def test_pwm (dut):
     assert dut.irwire.value == 12352
     await ClockCycles(dut.clk, 2)
     assert dut.pwmreg.value == 7
-    assert dut.uio_out.value == 16
+    assert dut.uio_out.value == 18
     await ClockCycles(dut.clk, 6)
-    assert dut.uio_out.value == 20
+    assert dut.uio_out.value == 22
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 20
+    assert dut.uio_out.value == 22
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 20
+    assert dut.uio_out.value == 22
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 20
+    assert dut.uio_out.value == 22
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 20
+    assert dut.uio_out.value == 22
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 20
+    assert dut.uio_out.value == 22
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 20
+    assert dut.uio_out.value == 22
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 16
+    assert dut.uio_out.value == 18
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_out.value == 20
+    assert dut.uio_out.value == 22
 
 @cocotb.test()
 async def test_timer (dut):
@@ -303,7 +304,7 @@ async def test_timer (dut):
     await ClockCycles(dut.clk, 1)
     dut.rst_n.value = 1
     await ClockCycles(dut.clk, 1)
-    assert dut.uio_oe.value == 252
+    assert dut.uio_oe.value == 254
     dut._log.info("Testing TIMER LOAD")
     dut._log.info("Testing Initial")
     await ClockCycles(dut.clk, 1)
@@ -316,10 +317,67 @@ async def test_timer (dut):
     assert dut.irwire.value == 12320
     await ClockCycles(dut.clk, 2)
     assert dut.timereg.value == 6
-    assert dut.uio_out.value == 16
+    assert dut.uio_out.value == 18
     await ClockCycles(dut.clk, 28)
-    assert dut.uio_out.value == 20
+    assert dut.uio_out.value == 22
     await ClockCycles(dut.clk, 32)
-    assert dut.uio_out.value == 28
+    assert dut.uio_out.value == 30
     await ClockCycles(dut.clk, 32)
-    assert dut.uio_out.value == 28
+    assert dut.uio_out.value == 30
+
+@cocotb.test()
+async def test_uart (dut):
+    dut._log.info("Start")
+
+    # Set the clock period to 10 us (100 KHz)
+    clock = Clock(dut.clk, 10, units="us")
+    cocotb.start_soon(clock.start())
+
+    dut._log.info("Testing reset")
+    dut.rst_n.value = 0
+    dut.intrin.value = 0
+    await ClockCycles(dut.clk, 3)
+    assert dut.ewire.value == 0
+    assert dut.twire.value == 1
+    assert dut.acwire.value == 0
+    assert dut.arwire.value == 0
+    assert dut.drwire.value == 0
+    assert dut.irwire.value == 0
+    assert dut.pcwire.value == 0
+
+    await ClockCycles(dut.clk, 1)
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 1)
+    assert dut.uio_oe.value == 254
+    dut._log.info("Testing UART LOAD")
+    dut._log.info("Testing Initial")
+    await ClockCycles(dut.clk, 1)
+    assert dut.irwire.value == 0
+    await ClockCycles(dut.clk, 8)
+    dut.intrin.value = 1 # This is needed for next SKI
+    await ClockCycles(dut.clk, 8)
+    dut.ui_in.value = 119 # This is needed for next INP
+    assert dut.uartreg.value == 0
+    await ClockCycles(dut.clk, 75)
+    assert dut.irwire.value == 45067
+    await ClockCycles(dut.clk, 4)
+    assert dut.uartreg.value == 24
+    assert dut.uio_out.value == 24
+    await ClockCycles(dut.clk, 1)
+    assert dut.uio_out.value == 16
+    await ClockCycles(dut.clk, 1)
+    assert dut.uio_out.value == 24
+    await ClockCycles(dut.clk, 1)
+    assert dut.uio_out.value == 16
+    await ClockCycles(dut.clk, 1)
+    assert dut.uio_out.value == 26
+    await ClockCycles(dut.clk, 1)
+    assert dut.uio_out.value == 18
+    await ClockCycles(dut.clk, 1)
+    assert dut.uio_out.value == 24
+    await ClockCycles(dut.clk, 1)
+    assert dut.uio_out.value == 16
+    await ClockCycles(dut.clk, 1)
+    assert dut.uio_out.value == 24
+    await ClockCycles(dut.clk, 1)
+    assert dut.uio_out.value == 18
