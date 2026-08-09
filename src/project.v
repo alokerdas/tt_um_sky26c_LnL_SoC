@@ -26,13 +26,17 @@ module tt_um_LnL_SoC (
   wire [15:0] data_to_dev, data_to_cpu, boot_to_cpu;
   wire [11:0] addr_to_memio;
   wire [7:0] spi_to_cpu, uart_to_cpu, zeronet;
-  wire rw_to_mem, load_spi, unload_spi, en_to_spi, en_to_dev, en_to_boot, en_to_timer, en_to_pwm, en_to_uart;
+  wire rw_to_mem, load_spi, unload_spi, en_to_spi, en_to_dev, en_to_boot, en_to_timer, en_to_pwm, en_to_uart, baudclk;
 
   // All output pins must be assigned. If not used, assign to 0.
-  assign uio_oe = 8'hFE; // Lower nibble all input, Upper all output
-  assign uio_out[0] = 0; // uio_out unused bits
-  assign zeronet = 8'h00; // to put 0s on the upper 8 bits of data bus
+  assign uio_out[3] = 0;
+  // All output enable signals must be driven properly.
+  assign uio_oe[7:3] = 5'b11110; // Lower nibble all input, Upper all output
+  assign uio_oe[2] = 1; //uio_out[2] is ssn_out from SPI
+  assign uio_oe[1] = 0; //uio_in[1] is miso in to SPI
+  assign uio_oe[0] = uio_out[0] ? 1 : 0; // IN/OUT indicator of CPU
 
+  assign zeronet = 8'h00; // to put 0s on the upper 8 bits of data bus
   assign en_to_uart = |addr_to_memio[11:8] & en_to_dev;
   assign en_to_spi = ~(|addr_to_memio[11:8]) & addr_to_memio[7] & en_to_dev;
   assign en_to_pwm = ~(|addr_to_memio[11:7]) & addr_to_memio[6] & en_to_dev;
@@ -56,7 +60,7 @@ module tt_um_LnL_SoC (
     .keyboard(ui_in),
     .display(uo_out),
     .en_inp(uio_in[0]),
-    .en_out(uio_out[7]),
+    .en_out(uio_out[0]),
     .rdwr(rw_to_mem),
     .en(en_to_dev)
   );
@@ -87,7 +91,7 @@ module tt_um_LnL_SoC (
     .miso(uio_in[1]),
     .mosi(uio_out[5]),
     .ssn_in(uio_in[2]),
-    .ssn_out(uio_out[4])
+    .ssn_out(uio_out[2])
   );
   timer T0 (
 `ifdef USE_POWER_PINS
@@ -98,7 +102,7 @@ module tt_um_LnL_SoC (
     .clkin(clk),
     .cs(en_to_timer),
     .divby(data_to_dev[2:0]),
-    .clkout(uio_out[3])
+    .clkout(baudclk)
   );
   pwm P0 (
 `ifdef USE_POWER_PINS
@@ -109,15 +113,15 @@ module tt_um_LnL_SoC (
     .clkin(clk),
     .cs(en_to_pwm),
     .uptime(data_to_dev[2:0]),
-    .clkout(uio_out[2])
+    .clkout(uio_out[4])
   );
   uart U0 (
-    .clk(clk),
+    .clk(baudclk),
     .reset(~rst_n_i),
     .tx_start(en_to_uart),
     .tx_data(data_to_dev[7:0]),
-    .tx_done(),
-    .serial_tx(uio_out[1]),
+    .tx_done(uio_out[1]),
+    .serial_tx(uio_out[7]),
     .serial_rx(uio_in[3]),
     .rx_data(uart_to_cpu),
     .rx_valid()
