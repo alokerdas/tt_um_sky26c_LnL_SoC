@@ -26,7 +26,7 @@ module tt_um_LnL_SoC (
   wire [15:0] data_to_dev, data_to_cpu, boot_to_cpu;
   wire [11:0] addr_to_memio;
   wire [7:0] spi_to_cpu, uart_to_cpu, zeronet;
-  wire rw_to_mem, load_spi, unload_spi, en_to_spi, en_to_dev, en_to_boot, en_to_timer, en_to_pwm, en_to_uart, baudclk;
+  wire rw_to_mem, load_spi, unload_spi, en_to_spi, en_to_dev, en_to_boot, en_to_timer, en_to_pwm, en_to_uart, baudclk, rxnet;
 
   // All output pins must be assigned. If not used, assign to 0.
   assign uio_out[3] = 0;
@@ -45,7 +45,7 @@ module tt_um_LnL_SoC (
   assign load_spi = rw_to_mem & en_to_spi;
   assign unload_spi = ~rw_to_mem & en_to_spi;
   assign data_to_cpu[7:0] = en_to_spi ? spi_to_cpu : en_to_uart ? uart_to_cpu : boot_to_cpu[7:0];
-  assign data_to_cpu[15:8] = (en_to_spi || en_to_uart) ? 8'h00 : boot_to_cpu[15:8];
+  assign data_to_cpu[15:8] = (en_to_spi || en_to_uart) ? zeronet : boot_to_cpu[15:8];
 
   cpu cpu0 (
 `ifdef USE_POWER_PINS
@@ -124,7 +124,7 @@ module tt_um_LnL_SoC (
     .serial_tx(uio_out[7]),
     .serial_rx(uio_in[3]),
     .rx_data(uart_to_cpu),
-    .rx_valid()
+    .rx_valid(rxnet)
 );
 
   // List all unused inputs to prevent warnings
